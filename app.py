@@ -11,42 +11,53 @@ st.set_page_config(page_title="Car Mileage Prediction", page_icon="🚗")
 st.title("🚗 Car Mileage Prediction")
 st.write("Predict car fuel efficiency using Multiple Linear Regression.")
 
+
 @st.cache_resource
 def train_model():
-    url = "https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data"
+    try:
+        url = "https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data"
 
-    columns = [
-        "mpg", "cylinders", "displacement", "horsepower",
-        "weight", "acceleration", "model_year", "origin", "car_name"
-    ]
+        columns = [
+            "mpg", "cylinders", "displacement", "horsepower",
+            "weight", "acceleration", "model_year", "origin", "car_name"
+        ]
 
-    df = pd.read_csv(
-        url, sep=r"\s+", names=columns,
-        na_values="?", quotechar='"', engine="python"
-    )
+        df = pd.read_csv(
+            url,
+            sep=r"\s+",
+            names=columns,
+            na_values="?",
+            quotechar='"',
+            engine="python"
+        )
 
-    df = df.dropna()
+        df = df.dropna()
 
-    features = [
-        "cylinders", "displacement", "horsepower",
-        "weight", "acceleration", "model_year", "origin"
-    ]
+        features = [
+            "cylinders", "displacement", "horsepower",
+            "weight", "acceleration", "model_year", "origin"
+        ]
 
-    X = df[features]
-    y = df["mpg"]
+        X = df[features]
+        y = df["mpg"]
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42
-    )
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=0.2, random_state=42
+        )
 
-    model = LinearRegression()
-    model.fit(X_train, y_train)
+        model = LinearRegression()
+        model.fit(X_train, y_train)
 
-    predictions = model.predict(X_test)
+        predictions = model.predict(X_test)
 
-    return model, r2_score(y_test, predictions), np.sqrt(
-        mean_squared_error(y_test, predictions)
-    )
+        r2 = r2_score(y_test, predictions)
+        rmse = np.sqrt(mean_squared_error(y_test, predictions))
+
+        return model, r2, rmse
+
+    except Exception as e:
+        st.error(f"Unable to load or train the model: {e}")
+        st.stop()
 
 model, r2, rmse = train_model()
 

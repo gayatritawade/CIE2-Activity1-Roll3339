@@ -13,6 +13,7 @@ st.title("🚗 Car Mileage Prediction")
 st.write("Predict car fuel efficiency using Multiple Linear Regression.")
 
 
+
 @st.cache_resource
 def train_model():
     try:
@@ -20,7 +21,7 @@ def train_model():
 
         columns = [
             "mpg", "cylinders", "displacement", "horsepower",
-            "weight", "acceleration", "model_year", "origin", "car_name"
+            "weight", "acceleration", "model_year", "origin"
         ]
 
         df = pd.read_csv(
@@ -28,8 +29,8 @@ def train_model():
             sep=r"\s+",
             names=columns,
             na_values="?",
-            quotechar='"',
-            engine="python"
+            engine="python",
+            usecols=range(8)
         )
 
         df = df.dropna()
@@ -59,6 +60,7 @@ def train_model():
     except Exception as e:
         st.error(f"Unable to load or train the model: {e}")
         st.stop()
+
 
 model, r2, rmse = train_model()
 
